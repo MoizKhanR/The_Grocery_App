@@ -32,19 +32,29 @@ namespace The_Grocery_App.Controls
         void On_Property_Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             //Rows get recycled while scrolling, so re-fit whenever the name changes
-            if (e.PropertyName == Label.TextProperty.PropertyName) Fit();
+            if (e.PropertyName == Label.TextProperty.PropertyName)
+            {
+                Fit();
+            }
         }
 
         void Fit()
         {
-            if (_Label is null) return;
+            if (_Label is null)
+            {
+                return;
+            }
 
             double Available = _Label.Width - 4;   //A little breathing room
             string Text = _Label.Text ?? "";
 
             if (Available <= 0 || Text.Length == 0)
             {
-                if (_Label.FontSize != Max_Font_Size) _Label.FontSize = Max_Font_Size;
+                if (_Label.FontSize != Max_Font_Size)
+                {
+                    _Label.FontSize = Max_Font_Size;
+                }
+
                 return;
             }
 
@@ -59,7 +69,10 @@ namespace The_Grocery_App.Controls
                 ? Max_Font_Size
                 : Math.Max(Min_Font_Size, Math.Floor(Max_Font_Size * Available / Widest * 2) / 2);   //Round down to the nearest 0.5
 
-            if (Math.Abs(_Label.FontSize - Size) > 0.01) _Label.FontSize = Size;
+            if (Math.Abs(_Label.FontSize - Size) > 0.01)
+            {
+                _Label.FontSize = Size;
+            }
         }
 
         //Nunito Bold glyph widths (per 1000 units) for printable ASCII, measured from the bundled font file

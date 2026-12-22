@@ -16,7 +16,10 @@ public partial class ProBanner : ContentView
         Global.OnPremiumChanged -= On_Premium_Changed; // guard double-subscribe
         Global.OnPremiumChanged += On_Premium_Changed;
 
-        if (IsVisible) _ = Play_Shine();
+        if (IsVisible)
+        {
+            _ = Play_Shine();
+        }
     }
 
     //A single glint across the gold - eye-catching without being annoying
@@ -26,7 +29,10 @@ public partial class ProBanner : ContentView
         {
             await Task.Delay(650);
             double The_Width = Banner_Border.Width;
-            if (The_Width <= 0) return;
+            if (The_Width <= 0)
+            {
+                return;
+            }
 
             Shine.TranslationX = -90;
             Shine.Opacity = 1;
@@ -73,4 +79,4 @@ public partial class ProBanner : ContentView
             await ProPrompt.Show(The_Page);
         }
     }
-}
+}

@@ -11,11 +11,17 @@ public static class BillingService
         var The_Billing = CrossInAppBilling.Current;
         try
         {
-            if (!await The_Billing.ConnectAsync()) return false;
+            if (!await The_Billing.ConnectAsync())
+            {
+                return false;
+            }
 
             var The_Purchase = await The_Billing.PurchaseAsync(Remove_Ads_Id, ItemType.InAppPurchase);
 
-            if (The_Purchase == null) return false; // user backed out
+            if (The_Purchase == null)
+            {
+                return false; // user backed out
+            }
 
             if (The_Purchase.State == PurchaseState.Purchased)
             {
@@ -49,7 +55,10 @@ public static class BillingService
         var The_Billing = CrossInAppBilling.Current;
         try
         {
-            if (!await The_Billing.ConnectAsync()) return false;
+            if (!await The_Billing.ConnectAsync())
+            {
+                return false;
+            }
 
             var The_Purchases = await The_Billing.GetPurchasesAsync(ItemType.InAppPurchase);
             bool The_Owner = The_Purchases?.Any(p => p.ProductId == Remove_Ads_Id
@@ -74,4 +83,4 @@ public static class BillingService
             catch { }
         }
     }
-}
+}

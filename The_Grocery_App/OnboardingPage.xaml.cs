@@ -56,32 +56,54 @@ public partial class OnboardingPage : ContentPage
     //Android back button: step back through the slides; on the first one, just finish
     protected override bool OnBackButtonPressed()
     {
-        if (_Index > 0) { _ = Go_To(_Index - 1); }
-        else { _ = Finish(); }
+        if (_Index > 0)
+        {
+            _ = Go_To(_Index - 1);
+        }
+        else
+        {
+            _ = Finish();
+        }
         return true;
     }
 
     void On_Next_Clicked(object? sender, EventArgs e)
     {
-        if (_Index >= _Slides.Length - 1) { _ = Finish(); }
-        else { _ = Go_To(_Index + 1); }
+        if (_Index >= _Slides.Length - 1)
+        {
+            _ = Finish();
+        }
+        else
+        {
+            _ = Go_To(_Index + 1);
+        }
     }
 
     void On_Skip_Tapped(object? sender, TappedEventArgs e) => _ = Finish();
 
     void On_Swiped_Left(object? sender, SwipedEventArgs e)
     {
-        if (_Index < _Slides.Length - 1) _ = Go_To(_Index + 1);
+        if (_Index < _Slides.Length - 1)
+        {
+            _ = Go_To(_Index + 1);
+        }
     }
 
     void On_Swiped_Right(object? sender, SwipedEventArgs e)
     {
-        if (_Index > 0) _ = Go_To(_Index - 1);
+        if (_Index > 0)
+        {
+            _ = Go_To(_Index - 1);
+        }
     }
 
     async Task Go_To(int New_Index)
     {
-        if (_Busy || New_Index == _Index || New_Index < 0 || New_Index >= _Slides.Length) return;
+        if (_Busy || New_Index == _Index || New_Index < 0 || New_Index >= _Slides.Length)
+        {
+            return;
+        }
+
         _Busy = true;
 
         int Direction = New_Index > _Index ? 1 : -1;
@@ -153,7 +175,11 @@ public partial class OnboardingPage : ContentPage
 
     async Task Finish()
     {
-        if (_Busy && _First_Run is false) return;
+        if (_Busy && _First_Run is false)
+        {
+            return;
+        }
+
         _Busy = true;
 
         Preferences.Default.Set(Seen_Key, true);

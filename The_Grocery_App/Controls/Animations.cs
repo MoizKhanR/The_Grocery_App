@@ -23,14 +23,20 @@ namespace The_Grocery_App.Controls
 
         async void On_Loaded(object? sender, EventArgs e)
         {
-            if (sender is not VisualElement The_Element) return;
+            if (sender is not VisualElement The_Element)
+            {
+                return;
+            }
 
             try
             {
                 The_Element.Opacity = 0;
                 The_Element.TranslationY = Offset;
 
-                if (Delay > 0) await Task.Delay(Delay);
+                if (Delay > 0)
+                {
+                    await Task.Delay(Delay);
+                }
 
                 //Wait for the animation, but never longer than it should take (some containers stall animations)
                 await Task.WhenAny(
@@ -110,7 +116,10 @@ namespace The_Grocery_App.Controls
 
         void On_Border_Content_Set(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(Border.Content) || sender is not Border The_Border || The_Border.Content is not VisualElement The_Child) return;
+            if (e.PropertyName != nameof(Border.Content) || sender is not Border The_Border || The_Border.Content is not VisualElement The_Child)
+            {
+                return;
+            }
 
             The_Border.PropertyChanged -= On_Border_Content_Set;
             Watch(The_Child);
@@ -129,8 +138,16 @@ namespace The_Grocery_App.Controls
 
         protected override void OnDetachingFrom(VisualElement The_Element)
         {
-            if (_watched is not null) _watched.PropertyChanged -= On_Watched_Changed;
-            if (The_Element is Border The_Border) The_Border.PropertyChanged -= On_Border_Content_Set;
+            if (_watched is not null)
+            {
+                _watched.PropertyChanged -= On_Watched_Changed;
+            }
+
+            if (The_Element is Border The_Border)
+            {
+                The_Border.PropertyChanged -= On_Border_Content_Set;
+            }
+
             _watched = null;
             _element = null;
             base.OnDetachingFrom(The_Element);
@@ -138,7 +155,10 @@ namespace The_Grocery_App.Controls
 
         async void On_Watched_Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(VisualElement.IsVisible) || _element is null || _watched is null) return;
+            if (e.PropertyName != nameof(VisualElement.IsVisible) || _element is null || _watched is null)
+            {
+                return;
+            }
 
             bool Show = _watched.IsVisible;
 
@@ -147,7 +167,10 @@ namespace The_Grocery_App.Controls
                 _element.IsVisible = Show;
             }
 
-            if (!Show) return;
+            if (!Show)
+            {
+                return;
+            }
 
             try
             {

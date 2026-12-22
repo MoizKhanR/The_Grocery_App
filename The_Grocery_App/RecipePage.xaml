@@ -17,10 +17,12 @@
         <ToolbarItem IconImageSource="help.png" Clicked="OnHelpClicked" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, *, Auto, Auto"
-          ColumnDefinitions="*, *, *, Auto"
+    <!-- The page changes with what's on it:
+         empty    = two big buttons (get the recipe / add items by hand)
+         cooking  = just the "Writing your recipe..." message
+         has list = recipe card + ingredients on top, two small buttons at the bottom -->
+    <Grid RowDefinitions="Auto, *, Auto, Auto"
           RowSpacing="10"
-          ColumnSpacing="10"
           Padding="14,10,14,10">
 
         <!-- Whole page glides in -->
@@ -28,113 +30,113 @@
             <ctrls:FadeInBehavior Duration="300" Offset="12" />
         </Grid.Behaviors>
 
-        <!-- PRO Banner (auto-hides when Is_Premium is true) -->
-        <ctrls:ProBanner Grid.Row="0"
-                         Grid.Column="0"
-                         Grid.ColumnSpan="4"
-                         Margin="0,0,0,2" />
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
 
-        <Button Grid.Row="1"
-                Grid.Column="0"
-                Grid.ColumnSpan="4"
-                Text="Add Items Manually"
-                Background="{StaticResource ActionGreen}"
-                Clicked="Add_Button_Clicked"
-                x:Name="Add_Item_Button"/>
+            <!-- PRO Banner (auto-hides when Is_Premium is true) -->
+            <ctrls:ProBanner Margin="0,0,0,2" />
 
-        <Button Grid.Row="2"
-                Grid.Column="0"
-                Grid.ColumnSpan="4"
-                Text="Get Recipe + Shopping List"
-                Background="{StaticResource ActionTeal}"
-                x:Name="Generate_Recipe_Button"
-                Clicked="OnGenerateSmartListButtonClicked"/>
+            <Button x:Name="Generate_Recipe_Button"
+                    IsVisible="False"
+                    Text="Get Recipe + Shopping List"
+                    Background="{StaticResource ActionTeal}"
+                    Clicked="OnGenerateSmartListButtonClicked" />
 
-        <!-- Recipe box: the card follows the Entry (the page shows/hides the Entry) and slides in when it appears -->
-        <Border Grid.Row="3"
-                Grid.Column="0"
-                Grid.ColumnSpan="3"
-                Style="{StaticResource InputCard}">
-            <Border.Behaviors>
-                <ctrls:RevealBehavior />
-            </Border.Behaviors>
-            <Entry x:Name="AI_Prompt_Entry"
-                   VerticalOptions="Center"
-                   Placeholder="e.g. Chicken biryani for 4" />
-        </Border>
+            <Button x:Name="Add_Item_Button"
+                    IsVisible="False"
+                    Text="Add Items Manually"
+                    Background="{StaticResource ActionGreen}"
+                    Clicked="Add_Button_Clicked" />
 
-        <Button x:Name="Generate_Recipe_GO_Button"
-                Grid.Row="3"
-                Grid.Column="3"
-                Grid.ColumnSpan="1"
-                Text="Go"
-                SemanticProperties.Hint="Initialize recipe generation"
-                HorizontalOptions="Fill"
-                Clicked="OnGoButtonClicked">
-            <Button.Behaviors>
-                <ctrls:RevealBehavior />
-            </Button.Behaviors>
-        </Button>
-
-        <!-- "How to cook it" card: shows once a Smart List comes back with the full recipe (1.0.6) -->
-        <Border x:Name="Steps_Card"
-                Grid.Row="4"
-                Grid.Column="0"
-                Grid.ColumnSpan="4"
-                IsVisible="False"
-                StrokeShape="RoundRectangle 16"
-                Stroke="{StaticResource Hairline}"
-                StrokeThickness="1"
-                BackgroundColor="{StaticResource Surface}"
-                Padding="12,12,14,12"
-                SemanticProperties.Description="Open the full recipe">
-            <Border.Shadow>
-                <Shadow Brush="#1F9CB5" Opacity="0.10" Radius="16" Offset="0,6" />
-            </Border.Shadow>
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="On_Steps_Card_Tapped" />
-            </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                <Border StrokeShape="RoundRectangle 12"
-                        StrokeThickness="0"
-                        BackgroundColor="{StaticResource ActionTeal}"
-                        WidthRequest="46"
-                        HeightRequest="46"
-                        VerticalOptions="Center">
-                    <Label Text="🍳"
-                           FontSize="22"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
+            <!-- Recipe box: the card follows the Entry (the page shows/hides the Entry) and slides in when it appears -->
+            <Grid x:Name="Prompt_Row"
+                  IsVisible="False"
+                  ColumnDefinitions="*, Auto"
+                  ColumnSpacing="10">
+                <Border Style="{StaticResource InputCard}">
+                    <Border.Behaviors>
+                        <ctrls:RevealBehavior />
+                    </Border.Behaviors>
+                    <Entry x:Name="AI_Prompt_Entry"
+                           VerticalOptions="Center"
+                           Placeholder="e.g. Chicken biryani for 4" />
                 </Border>
-                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
-                    <Label Text="HOW TO COOK IT"
-                           FontFamily="NunitoExtraBold"
-                           FontSize="11"
-                           CharacterSpacing="1.2"
-                           TextColor="{StaticResource ActionTeal}" />
-                    <Label x:Name="Steps_Title"
-                           FontFamily="NunitoExtraBold"
-                           FontSize="17"
-                           TextColor="{StaticResource InkText}"
-                           LineBreakMode="TailTruncation" />
-                    <Label x:Name="Steps_Meta"
-                           FontFamily="NunitoSemiBold"
-                           FontSize="13"
-                           TextColor="{StaticResource MutedText}" />
-                </VerticalStackLayout>
-                <Label Grid.Column="2"
-                       Text="›"
-                       FontFamily="NunitoBold"
-                       FontSize="30"
-                       TextColor="{StaticResource ActionTeal}"
-                       VerticalOptions="Center" />
+                <Button x:Name="Generate_Recipe_GO_Button"
+                        Grid.Column="1"
+                        Text="Go"
+                        SemanticProperties.Hint="Writes the recipe"
+                        HorizontalOptions="Fill"
+                        Clicked="OnGoButtonClicked">
+                    <Button.Behaviors>
+                        <ctrls:RevealBehavior />
+                    </Button.Behaviors>
+                </Button>
             </Grid>
-        </Border>
+
+            <!-- "How to cook it" card: shows once a Smart List comes back with the full recipe (1.0.6) -->
+            <Border x:Name="Steps_Card"
+                    IsVisible="False"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="{StaticResource Hairline}"
+                    StrokeThickness="1"
+                    BackgroundColor="{StaticResource Surface}"
+                    Padding="12,12,14,12"
+                    SemanticProperties.Description="Open the full recipe">
+                <Border.Shadow>
+                    <Shadow Brush="#1F9CB5" Opacity="0.10" Radius="16" Offset="0,6" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="On_Steps_Card_Tapped" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                    <Border StrokeShape="RoundRectangle 12"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource ActionTeal}"
+                            WidthRequest="46"
+                            HeightRequest="46"
+                            VerticalOptions="Center">
+                        <Label Text="🍳"
+                               FontSize="22"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                        <Label Text="HOW TO COOK IT"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="11"
+                               CharacterSpacing="1.2"
+                               TextColor="{StaticResource ActionTeal}" />
+                        <Label x:Name="Steps_Title"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="17"
+                               TextColor="{StaticResource InkText}"
+                               LineBreakMode="TailTruncation" />
+                        <Label x:Name="Steps_Meta"
+                               FontFamily="NunitoSemiBold"
+                               FontSize="13"
+                               TextColor="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2"
+                           Text="›"
+                           FontFamily="NunitoBold"
+                           FontSize="30"
+                           TextColor="{StaticResource ActionTeal}"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Says what the list below is (hidden while the list is empty) -->
+            <Label x:Name="Ingredients_Header"
+                   IsVisible="False"
+                   Text="Ingredients for this recipe"
+                   FontFamily="NunitoExtraBold"
+                   FontSize="19"
+                   TextColor="{StaticResource InkText}"
+                   Margin="4,2,0,-8"
+                   SemanticProperties.HeadingLevel="Level1" />
+        </VerticalStackLayout>
 
         <CollectionView x:Name="Grocery_List_Collection_View"
-                        Grid.Row="5"
-                        Grid.Column="0"
-                        Grid.ColumnSpan="4"
+                        Grid.Row="1"
                         ItemsSource="{Binding Grouped_Items_Observable}"
                         IsGrouped="True">
             <CollectionView.ItemsLayout>
@@ -253,22 +255,44 @@
         </CollectionView>
 
         <!-- Empty list? Say what to do next -->
-        <ctrls:HintPanel x:Name="Empty_Hint"
-                         Grid.Row="5"
-                         Grid.Column="0"
-                         Grid.ColumnSpan="4" />
+        <ctrls:HintPanel x:Name="Empty_Hint" Grid.Row="1" />
 
-        <!-- One-time tip, only once there are items -->
-        <ctrls:TipCard x:Name="Tick_Tip"
-                       Grid.Row="6"
-                       Grid.Column="0"
-                       Grid.ColumnSpan="4"
-                       Key="Tip_Tick_And_Swipe"
-                       Text="Tick items as you shop. Swipe one left to delete it." />
+        <VerticalStackLayout Grid.Row="2" Spacing="10">
+
+            <!-- One-time tip, only once there are items -->
+            <ctrls:TipCard x:Name="Tick_Tip"
+                           Key="Tip_Tick_And_Swipe"
+                           Text="Tick items as you shop. Swipe one left to delete it." />
+
+            <!-- Small buttons, once there is a list -->
+            <Grid x:Name="Small_Buttons"
+                  IsVisible="False"
+                  ColumnDefinitions="*, *"
+                  ColumnSpacing="10">
+                <Button Text="+ Add Item"
+                        Background="{StaticResource Surface}"
+                        TextColor="{StaticResource HeaderGreen}"
+                        BorderColor="{StaticResource HeaderGreen}"
+                        BorderWidth="1"
+                        FontSize="15"
+                        HeightRequest="44"
+                        Padding="8,0"
+                        Clicked="Add_Button_Clicked" />
+                <Button x:Name="Change_Recipe_Button"
+                        Grid.Column="1"
+                        Text="Change Recipe"
+                        Background="{StaticResource Surface}"
+                        TextColor="{StaticResource ActionTeal}"
+                        BorderColor="{StaticResource ActionTeal}"
+                        BorderWidth="1"
+                        FontSize="15"
+                        HeightRequest="44"
+                        Padding="8,0"
+                        Clicked="On_Change_Recipe_Clicked" />
+            </Grid>
+        </VerticalStackLayout>
 
         <!-- Ad Banner (via AdBanner ContentView XAML & Class) -->
-        <ctrls:AdBanner Grid.Row="7"
-                        Grid.Column="0"
-                        Grid.ColumnSpan="4" />
+        <ctrls:AdBanner Grid.Row="3" />
     </Grid>
 </ContentPage>

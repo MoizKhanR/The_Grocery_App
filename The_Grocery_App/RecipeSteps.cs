@@ -20,8 +20,16 @@ namespace The_Grocery_App
             get
             {
                 var Parts = new List<string> { $"{steps.Count} step{(steps.Count == 1 ? "" : "s")}" };
-                if (!string.IsNullOrWhiteSpace(time)) Parts.Add(time);
-                if (!string.IsNullOrWhiteSpace(servings)) Parts.Add($"Serves {servings}");
+                if (!string.IsNullOrWhiteSpace(time))
+                {
+                    Parts.Add(time);
+                }
+
+                if (!string.IsNullOrWhiteSpace(servings))
+                {
+                    Parts.Add($"Serves {servings}");
+                }
+
                 return string.Join("  ·  ", Parts);
             }
         }
@@ -33,7 +41,10 @@ namespace The_Grocery_App
         {
             try
             {
-                if (string.IsNullOrEmpty(Recipe_List)) return;
+                if (string.IsNullOrEmpty(Recipe_List))
+                {
+                    return;
+                }
 
                 if (The_Steps is null || The_Steps.steps.Count == 0)
                 {
@@ -50,10 +61,16 @@ namespace The_Grocery_App
         {
             try
             {
-                if (string.IsNullOrEmpty(Recipe_List)) return null;
+                if (string.IsNullOrEmpty(Recipe_List))
+                {
+                    return null;
+                }
 
                 string Path_ = File_Path(Recipe_List);
-                if (!File.Exists(Path_)) return null;
+                if (!File.Exists(Path_))
+                {
+                    return null;
+                }
 
                 var The_Steps = JsonSerializer.Deserialize<RecipeSteps>(File.ReadAllText(Path_));
                 return The_Steps is { steps.Count: > 0 } ? The_Steps : null;
@@ -65,8 +82,15 @@ namespace The_Grocery_App
         {
             try
             {
-                if (string.IsNullOrEmpty(Recipe_List)) return;
-                if (File.Exists(File_Path(Recipe_List))) File.Delete(File_Path(Recipe_List));
+                if (string.IsNullOrEmpty(Recipe_List))
+                {
+                    return;
+                }
+
+                if (File.Exists(File_Path(Recipe_List)))
+                {
+                    File.Delete(File_Path(Recipe_List));
+                }
             }
             catch { }
         }

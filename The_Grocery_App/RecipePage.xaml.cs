@@ -64,14 +64,33 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
 
     void Update_Hints()
     {
-        if (!Ready) return;
+        if (!Ready)
+        {
+            return;
+        }
 
         bool Is_Empty = Grouped_Items_Observable.Count == 0;
 
-        if (!Is_Empty) Empty_Hint.Hide();
-        else if (Is_Cooking) Empty_Hint.Show("👩‍🍳", "Writing your recipe...", "This takes a few seconds. Your shopping list comes with it.", Busy: true);
-        else Empty_Hint.Show("🍳", "Let's cook!", "Tap the blue button. You'll get the recipe, step by step, and everything you need to buy.");
+        if (!Is_Empty)
+        {
+            Empty_Hint.Hide();
+        }
+        else if (Is_Cooking)
+        {
+            Empty_Hint.Show("👩‍🍳", "Writing your recipe...", "This takes a few seconds. Your shopping list comes with it.", Busy: true);
+        }
+        else
+        {
+            Empty_Hint.Show("🍳", "Let's cook!", "Tap the blue button. You'll get the recipe, step by step, and everything you need to buy.");
+        }
 
+        Ingredients_Header.IsVisible = !Is_Empty;
+
+        //Big buttons only while there's nothing here, small ones once there's a list, none while it's being written
+        Generate_Recipe_Button.IsVisible = Is_Empty && !Is_Cooking;
+        Add_Item_Button.IsVisible = Is_Empty && !Is_Cooking;
+        Small_Buttons.IsVisible = !Is_Empty && !Is_Cooking;
+        Change_Recipe_Button.Text = Current_Steps is null ? "Get Recipe" : "Change Recipe";
         Tick_Tip.Show_When(!Is_Empty && !Is_Cooking);
     }
 
@@ -80,11 +99,12 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
     //Opened from "Cook something" on Home: no extra taps, just start
     public void Cook_Dish(string? Dish)
     {
-        if (string.IsNullOrWhiteSpace(Dish) || Is_Cooking) return;
+        if (string.IsNullOrWhiteSpace(Dish) || Is_Cooking)
+        {
+            return;
+        }
 
         AI_Prompt_Entry.Text = Dish;
-        AI_Prompt_Entry.IsVisible = true;
-        Generate_Recipe_GO_Button.IsVisible = true;
         Generate_Smart_List();
     }
     public RecipePage()
@@ -92,6 +112,13 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
 		InitializeComponent();
         BindingContext = this;
         Grouped_Items_Observable.CollectionChanged += On_Items_Changed;
+
+        //The back arrow goes straight Home, not back to the search page
+        Shell.SetBackButtonBehavior(this, new BackButtonBehavior
+        {
+            Command = new Command(async () => await Shell.Current.Navigation.PopToRootAsync())
+        });
+
         Global.OnRecipeListChanged += OnRecipeChanged;
     }
 
@@ -108,12 +135,24 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
         base.OnAppearing();
 
         //The smart list generation button & the entry is invisible by default
-        Generate_Recipe_GO_Button.IsVisible = false;
-        AI_Prompt_Entry.IsVisible = false;
+        Show_Prompt(false);
 
         //Show the "How to cook it" card if this recipe has its steps saved
         Current_Steps = RecipeSteps.Load(Global.Selected_Recipe_List);
         Show_Steps_Card();
+
+        Update_Hints(); //The saved recipe is known now, so the small button gets the right name
+
+        //Safety net: the buttons show up even if the saved list couldn't be opened
+        Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(1), () => { if (!Ready) { List_Is_Ready(); } });
+    }
+
+    //The box where you type the dish + the Go button
+    void Show_Prompt(bool Show)
+    {
+        Prompt_Row.IsVisible = Show;
+        AI_Prompt_Entry.IsVisible = Show;
+        Generate_Recipe_GO_Button.IsVisible = Show;
     }
 
     void Show_Steps_Card()
@@ -131,7 +170,10 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
 
     async void On_Steps_Card_Tapped(object? sender, TappedEventArgs e)
     {
-        if (Current_Steps is null || Global.Is_Navigating) return;
+        if (Current_Steps is null || Global.Is_Navigating)
+        {
+            return;
+        }
 
         Global.Is_Navigating = true;
         try
@@ -163,6 +205,12 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
 
     private async void Add_Button_Clicked(object sender, EventArgs e)
     {
+        await Add_Items_Now();
+    }
+
+    //Also used by Home, for "I'll add my own ingredients"
+    public async Task Add_Items_Now()
+    {
         try
         {
             //Set the page we're "coming from" when we arrive at the AddItemPage
@@ -177,16 +225,51 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    //Back always goes Home (same as the Shopping List page)
+    protected override bool OnBackButtonPressed()
+    {
+        _ = Shell.Current.Navigation.PopToRootAsync();
+        return true;
+    }
+
     private void OnGenerateSmartListButtonClicked(object sender, EventArgs e)
     {
         //Start from the recipe's own name, so nobody has to type the dish twice
-        if (string.IsNullOrWhiteSpace(AI_Prompt_Entry.Text)) AI_Prompt_Entry.Text = Page_Name;
+        if (string.IsNullOrWhiteSpace(AI_Prompt_Entry.Text))
+        {
+            AI_Prompt_Entry.Text = Page_Name;
+        }
 
-        Generate_Recipe_GO_Button.IsVisible = true;
-        AI_Prompt_Entry.IsVisible = true;
+        Show_Prompt(true);
     }
+
+    //Small button at the bottom: opens the box (tap again to close it)
+    private void On_Change_Recipe_Clicked(object sender, EventArgs e)
+    {
+        if (Prompt_Row.IsVisible)
+        {
+            Show_Prompt(false);
+            return;
+        }
+
+        OnGenerateSmartListButtonClicked(sender, e);
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(120), () => AI_Prompt_Entry.Focus()); //The box is at the top, the button at the bottom: take them there
+    }
+
     private async void OnGoButtonClicked(object sender, EventArgs e)
     {
+        if (string.IsNullOrWhiteSpace(AI_Prompt_Entry.Text))
+        {
+            return;
+        }
+
+        //A new recipe replaces the list, so ask first
+        if (Grouped_Items_Observable.Count > 0 &&
+            !await DisplayAlertAsync("Replace this list?", "The new recipe comes with its own ingredients. The ones here now will be replaced.", "Replace", "Keep it"))
+        {
+            return;
+        }
+
         Generate_Smart_List();
     }
 
@@ -197,7 +280,10 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
             $"You've used your {Global.Free_Recipes_Per_Day} free recipes today. Go PRO for unlimited.",
             "Go PRO", "Maybe later");
 
-        if (Go) await ProPrompt.Show(this);
+        if (Go)
+        {
+            await ProPrompt.Show(this);
+        }
 
         return Global.Is_Premium;
     }
@@ -214,7 +300,10 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
         //Gating
         if (!Global.Can_Generate_Recipe())
         {
-            if (!await Offer_Pro()) return;
+            if (!await Offer_Pro())
+            {
+                return;
+            }
         }
 
         bool Try_Again = false; //Went PRO halfway through? Then carry on with the same dish
@@ -348,17 +437,19 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
         finally
         {
             Generate_Recipe_GO_Button.IsEnabled = true;
-            Generate_Recipe_GO_Button.IsVisible = false;
             Generate_Recipe_GO_Button.Text = "Go";
             AI_Prompt_Entry.IsEnabled = true;
-            AI_Prompt_Entry.IsVisible = false;
+            Show_Prompt(false);
             Is_Cooking = false;
             Update_Hints();
 
             Add_Item_Button.IsEnabled = true;
             Generate_Recipe_Button.IsEnabled = true;
 
-            if (Try_Again) Generate_Smart_List();
+            if (Try_Again)
+            {
+                Generate_Smart_List();
+            }
         }
     }   
     //Helper functions
@@ -389,7 +480,10 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
 
     public void Add_Item_To_List()
     {
-        if (string.IsNullOrEmpty(Item_Name) || string.IsNullOrEmpty(Item_Category)) return;
+        if (string.IsNullOrEmpty(Item_Name) || string.IsNullOrEmpty(Item_Category))
+        {
+            return;
+        }
 
         //Search the Master List for the Category Group, if it doesn't exist, create it and add it to the Master List
         var Group = Global.Grouped_Items_Master_List.FirstOrDefault(g => g.Category_Name == Item_Category);
@@ -477,13 +571,19 @@ public partial class RecipePage : ContentPage, INotifyPropertyChanged
             XDocument? Load_Doc = XDocument.Load(File_Path);
             var Doc_Root = Load_Doc?.Root;
 
-            if (Doc_Root is null) return;
+            if (Doc_Root is null)
+            {
+                return;
+            }
 
             foreach (var Category_Element in Doc_Root.Elements("Category"))
             {
                 string? Category_Name = Category_Element.Attribute("name")?.Value;
 
-                if (Category_Name == null) continue;
+                if (Category_Name == null)
+                {
+                    continue;
+                }
 
                 // Find or create the group
                 var Group = Grouped_Items_Observable.FirstOrDefault(g => g.Category_Name == Category_Name);

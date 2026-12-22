@@ -189,7 +189,16 @@ namespace The_Grocery_App
 
                 //The list is in: show the "what to do next" hint if it's empty, or start cooking if Home asked for it
                 Recipe_Page.List_Is_Ready();
-                if (Global.Cook_Now) Recipe_Page.Cook_Dish(UI_Name);
+
+                if (Global.Cook_Now)
+                {
+                    Recipe_Page.Cook_Dish(UI_Name);
+                }
+
+                if (Global.Add_Now)
+                {
+                    await Recipe_Page.Add_Items_Now();
+                }
             }
             catch (Exception E)
             {
@@ -198,6 +207,7 @@ namespace The_Grocery_App
             finally
             {
                 Global.Cook_Now = false;
+                Global.Add_Now = false;
                 Global.Is_Navigating = false; //Release the guard
             }
         });

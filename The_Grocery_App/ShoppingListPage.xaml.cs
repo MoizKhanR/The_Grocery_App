@@ -56,12 +56,21 @@ public partial class ShoppingListPage : ContentPage, INotifyPropertyChanged
 
     void Update_Hints()
     {
-        if (!Ready) return;
+        if (!Ready)
+        {
+            return;
+        }
 
         bool Is_Empty = Grouped_Items_Observable.Count == 0;
 
-        if (Is_Empty) Empty_Hint.Show("🛒", "Your list is empty", "Tap the green button and search for anything, like milk or eggs. It sorts itself by aisle.");
-        else Empty_Hint.Hide();
+        if (Is_Empty)
+        {
+            Empty_Hint.Show("🛒", "Your list is empty", "Tap the green button and search for anything, like milk or eggs. It sorts itself by aisle.");
+        }
+        else
+        {
+            Empty_Hint.Hide();
+        }
 
         Tick_Tip.Show_When(!Is_Empty);
     }
@@ -70,6 +79,13 @@ public partial class ShoppingListPage : ContentPage, INotifyPropertyChanged
         InitializeComponent();
         BindingContext = this;
         Grouped_Items_Observable.CollectionChanged += On_Items_Changed;
+
+        //The back arrow goes straight Home, not back to the search page
+        Shell.SetBackButtonBehavior(this, new BackButtonBehavior
+        {
+            Command = new Command(async () => await Shell.Current.Navigation.PopToRootAsync())
+        });
+
         Global.OnShoppingListChanged += OnListChanged;
 
     }
@@ -110,7 +126,10 @@ public partial class ShoppingListPage : ContentPage, INotifyPropertyChanged
 
     public void Add_Item_To_List()
     {
-        if (string.IsNullOrEmpty(Item_Name) || string.IsNullOrEmpty(Item_Category)) return;
+        if (string.IsNullOrEmpty(Item_Name) || string.IsNullOrEmpty(Item_Category))
+        {
+            return;
+        }
 
         //Search the Master List for the Category Group, if it doesn't exist, create it and add it to the Master List
         var Group = Global.Grouped_Items_Master_List.FirstOrDefault(g => g.Category_Name == Item_Category);
@@ -202,13 +221,19 @@ public partial class ShoppingListPage : ContentPage, INotifyPropertyChanged
             XDocument? Load_Doc = XDocument.Load(File_Path);
             var Doc_Root = Load_Doc?.Root;
 
-            if (Doc_Root is null) return;
+            if (Doc_Root is null)
+            {
+                return;
+            }
 
             foreach (var Category_Element in Doc_Root.Elements("Category"))
             {
                 string? Category_Name = Category_Element.Attribute("name")?.Value;
 
-                if (Category_Name == null) continue;
+                if (Category_Name == null)
+                {
+                    continue;
+                }
 
                 // Find or create the group
                 var Group = Grouped_Items_Observable.FirstOrDefault(g => g.Category_Name == Category_Name);

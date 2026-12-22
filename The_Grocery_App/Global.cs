@@ -117,7 +117,10 @@ namespace The_Grocery_App
         private static string? _device_Id;
         public static async Task<string> Get_Device_Id()
         {
-            if (_device_Id is not null) return _device_Id;
+            if (_device_Id is not null)
+            {
+                return _device_Id;
+            }
 
             //Fallback (and what 1.0.5 used): a random id that lasts as long as the install
             string Id = Preferences.Default.Get("Device_Id", "");
@@ -141,8 +144,14 @@ namespace The_Grocery_App
 #elif IOS
                 string? Saved_Id = await SecureStorage.Default.GetAsync("Device_Id");
 
-                if (string.IsNullOrEmpty(Saved_Id)) await SecureStorage.Default.SetAsync("Device_Id", Id);
-                else Id = Saved_Id;
+                if (string.IsNullOrEmpty(Saved_Id))
+                {
+                    await SecureStorage.Default.SetAsync("Device_Id", Id);
+                }
+                else
+                {
+                    Id = Saved_Id;
+                }
 #endif
             }
             catch { }   //No Keychain (some simulators)? The fallback id still works
@@ -154,6 +163,8 @@ namespace The_Grocery_App
 
         //Guard Rails 
         public static bool Cook_Now = false; //Set by the Home page: the Recipe page should start writing the recipe as soon as it opens
+
+        public static bool Add_Now = false; //Set by the Home page: the Recipe page should go straight to adding ingredients
 
         public static bool Is_Navigating = false; //Prevent multiple navigations at the same time, which can cause issues with the navigation stack and UI behavior.
 
