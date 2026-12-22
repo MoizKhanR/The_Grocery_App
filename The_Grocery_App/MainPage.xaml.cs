@@ -20,8 +20,76 @@ namespace The_Grocery_App
             BindingContext = this;
 
             //iOS doesn't grow a list box when items are added/removed, so nudge it to re-measure
-            UI_Grocery_List_Names.CollectionChanged += (s, e) => Refresh_List_Size(Grocery_List_Collection_View);
-            UI_Recipe_List_Names.CollectionChanged += (s, e) => Refresh_List_Size(Recipes_List_Collection_View);
+            UI_Grocery_List_Names.CollectionChanged += (s, e) => { Update_Starter(); Refresh_List_Size(Grocery_List_Collection_View); };
+            UI_Recipe_List_Names.CollectionChanged += (s, e) => { Update_Starter(); Refresh_List_Size(Recipes_List_Collection_View); };
+        }
+
+        //----- Starter screen: two big buttons for people who have nothing yet -----
+
+        bool Lists_Loaded = false; //Don't decide anything until the saved lists are in
+
+        static bool Is_Header(UIShoppingItem Row) => Row.Item_Font_Attributes == FontAttributes.Bold;
+
+        void Update_Starter()
+        {
+            if (!Lists_Loaded) return;
+
+            bool Nothing_Yet = UI_Grocery_List_Names.All(Is_Header) && UI_Recipe_List_Names.All(Is_Header);
+
+            Starter_Panel.IsVisible = Nothing_Yet;
+            Grocery_List_Collection_View.IsVisible = !Nothing_Yet;
+            Recipes_List_Collection_View.IsVisible = !Nothing_Yet;
+        }
+
+        private async void On_Cook_Tapped(object? sender, TappedEventArgs e)
+        {
+            string? Dish = await DisplayPromptAsync("What are you cooking?", "Type any dish. We'll write the recipe and the shopping list.",
+                "Let's cook", "Cancel", "e.g. Chicken biryani for 4", 60);
+
+            Create_And_Open(Dish, Is_Recipe: true, Cook_Now: true);
+        }
+
+        private async void On_Shop_Tapped(object? sender, TappedEventArgs e)
+        {
+            string? Name = await DisplayPromptAsync("Name your list", "You can make as many as you like.",
+                "Create", "Cancel", "e.g. Weekly Shop", 60, initialValue: "Weekly Shop");
+
+            Create_And_Open(Name, Is_Recipe: false, Cook_Now: false);
+        }
+
+        private void On_Try_Dish_Tapped(object? sender, TappedEventArgs e) =>
+            Create_And_Open(e.Parameter as string, Is_Recipe: true, Cook_Now: true);
+
+        //Adds the list (or finds it, if that name is already there), saves it and opens it right away
+        void Create_And_Open(string? Name, bool Is_Recipe, bool Cook_Now)
+        {
+            //The name becomes a file name, so no slashes
+            Name = Name?.Replace('/', ' ').Replace('\\', ' ').Trim();
+            if (string.IsNullOrEmpty(Name) || Global.Is_Navigating) return;
+
+            var Names = Is_Recipe ? UI_Recipe_List_Names : UI_Grocery_List_Names;
+            var The_List = Names.FirstOrDefault(Row => !Is_Header(Row) && string.Equals(Row.UI_Name, Name, StringComparison.OrdinalIgnoreCase));
+
+            if (The_List is null)
+            {
+                The_List = new UIShoppingItem { UI_Name = Name, Picker_Visibility = false };
+                Names.Add(The_List);
+
+                if (Is_Recipe)
+                {
+                    Global.Recipe_List_Names.Add(Name);
+                    Save_RecipeList_Names_XML(UI_Recipe_List_Names);
+                }
+                else
+                {
+                    Global.Shopping_List_Names.Add(Name);
+                    Save_ShoppingList_Names_XML(UI_Grocery_List_Names);
+                }
+
+                Global.Cook_Now = Cook_Now; //The Recipe page starts cooking as soon as it opens
+            }
+
+            (Is_Recipe ? The_List.Main_Recipes_Tap_Command : The_List.Main_ShoppingList_Tap_Command).Execute(null);
         }
 
         protected async override void OnAppearing()
@@ -64,6 +132,9 @@ namespace The_Grocery_App
                 {
                     Load_RecipeList_Names_XML(RecipeList_File_Path, UI_Recipe_List_Names);              
                 }
+
+                Lists_Loaded = true;
+                Update_Starter();
             }
             catch (Exception ex) 
             {
@@ -91,62 +162,21 @@ namespace The_Grocery_App
 
                 if (List_Name_Entry.Text == null || List_Name_Entry.Text.Trim() == "")
                 {
-                    await DisplayAlertAsync("Invalid Name", "Please enter a valid name for the shopping list.", "OK");
+                    await DisplayAlertAsync("Give it a name first", "Type a name in the box, like Weekly Shop or Pizza, then tap Add.", "OK");
                     return;
                 }
 
-                //Display the action sheet to the user
-                string action = await DisplayActionSheetAsync("Choose an option", "Cancel", null, "Add Shopping List", "Add Recipe");
+                //Ask in plain words what this is going to be
+                const string A_List = "🛒 Shopping list (I'll add the items)";
+                const string A_Recipe = "🍳 Recipe (write it for me)";
 
-                //Handle the user's choice
+                string Name = List_Name_Entry.Text.Trim();
+                string action = await DisplayActionSheetAsync($"What is \"{Name}\"?", "Cancel", null, A_List, A_Recipe);
 
-                if (action == "Add Shopping List")
-                {
-                    string Shopping_List_Name = List_Name_Entry.Text; //Name acquired
+                if (action != A_List && action != A_Recipe) return;
 
-                    //Populate shopping names List
-                    Global.Shopping_List_Names.Add(Shopping_List_Name); //Name added to the memory variable
-
-                    UI_Grocery_List_Names.Add(new UIShoppingItem
-                    {
-                        UI_Name = Shopping_List_Name,
-                        Picker_Visibility = false
-                    }); //Name added to the observable collection, which will automatically update the UI
-
-                    //Generate the XML
-                    Save_ShoppingList_Names_XML(UI_Grocery_List_Names); //Generate the XML file for the shopping list names (to be used for saving and loading)
-
-                    //await DisplayAlertAsync("Alert", $"XML was successfully generated.", "OK");
-                    List_Name_Entry.Text = ""; //Clear the entry field after adding the shopping list name
-
-                }
-                if (action == "Add Recipe")
-                {
-                    string Recipe_List_Name = List_Name_Entry.Text; //Name acquired
-
-                    //Populate shopping names List
-                    Global.Recipe_List_Names.Add(Recipe_List_Name); //Name added to the memory variable
-
-                    UI_Recipe_List_Names.Add(new UIShoppingItem
-                    {
-                        UI_Name = Recipe_List_Name,
-                        Picker_Visibility = false
-                    }); //Name added to the observable collection, which will automatically update the UI
-
-                    //Generate the XML
-                    Save_RecipeList_Names_XML(UI_Recipe_List_Names); //Generate the XML file for the recipe list names (to be used for saving and loading)
-
-                    //await DisplayAlertAsync("Alert", $"XML was successfully generated.", "OK");
-                    List_Name_Entry.Text = ""; //Clear the entry field after adding the recipe list name
-                }
-
-                
-                
-
-                //int count = Global.The_Master_Catalog.Categories[5].Items[1].Sizes.Count;          
-
-
-                
+                List_Name_Entry.Text = ""; //Clear the entry field
+                Create_And_Open(Name, Is_Recipe: action == A_Recipe, Cook_Now: false);
 
                 SemanticScreenReader.Announce(CounterBtn.Text);
             }

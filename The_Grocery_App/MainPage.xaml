@@ -35,7 +35,7 @@
                 Grid.Column="0"
                 Style="{StaticResource InputCard}">
             <Entry x:Name="List_Name_Entry"
-                   Placeholder="New list or recipe name..."
+                   Placeholder="e.g. Weekly Shop or Pizza..."
                    VerticalOptions="Center" />
         </Border>
 
@@ -43,7 +43,7 @@
                 Grid.Row="1"
                 Grid.Column="1"
                 Text="Add"
-                SemanticProperties.Hint="Counts the number of times you click"
+                SemanticProperties.Hint="Adds a new shopping list or recipe"
                 Clicked="OnCounterClicked"
                 HorizontalOptions="Fill" />
 
@@ -176,6 +176,140 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+
+        <!-- Starter: what a brand new user sees until they have their first list or recipe (1.0.6) -->
+        <ScrollView x:Name="Starter_Panel"
+                    Grid.Row="2"
+                    Grid.RowSpan="3"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    IsVisible="False">
+            <VerticalStackLayout Spacing="12" Padding="2,6,2,12">
+                <Label Text="What do you want to do?"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="22"
+                       TextColor="{StaticResource InkText}"
+                       Margin="4,0,0,0" />
+
+                <Border Style="{StaticResource RowCard}"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14"
+                        SemanticProperties.Description="Cook something">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" Opacity="0.07" Radius="12" Offset="0,4" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="On_Cook_Tapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
+                        <Border StrokeShape="RoundRectangle 16"
+                                StrokeThickness="0"
+                                BackgroundColor="{StaticResource ActionTeal}"
+                                WidthRequest="58"
+                                HeightRequest="58"
+                                VerticalOptions="Center">
+                            <Label Text="🍳" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Cook something"
+                                   FontFamily="NunitoExtraBold"
+                                   FontSize="19"
+                                   TextColor="{StaticResource InkText}" />
+                            <Label Text="Name a dish. Get the recipe and everything you need to buy."
+                                   FontFamily="NunitoSemiBold"
+                                   FontSize="14"
+                                   TextColor="#5E665B" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2"
+                               Text="&#x203A;"
+                               FontFamily="NunitoBold"
+                               FontSize="30"
+                               TextColor="{StaticResource ActionTeal}"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource RowCard}"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14"
+                        SemanticProperties.Description="Make a shopping list">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" Opacity="0.07" Radius="12" Offset="0,4" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="On_Shop_Tapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
+                        <Border StrokeShape="RoundRectangle 16"
+                                StrokeThickness="0"
+                                BackgroundColor="{StaticResource ActionGreen}"
+                                WidthRequest="58"
+                                HeightRequest="58"
+                                VerticalOptions="Center">
+                            <Label Text="🛒" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Make a shopping list"
+                                   FontFamily="NunitoExtraBold"
+                                   FontSize="19"
+                                   TextColor="{StaticResource InkText}" />
+                            <Label Text="Search, tap to add, then tick things off in the store."
+                                   FontFamily="NunitoSemiBold"
+                                   FontSize="14"
+                                   TextColor="#5E665B" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2"
+                               Text="&#x203A;"
+                               FontFamily="NunitoBold"
+                               FontSize="30"
+                               TextColor="{StaticResource ActionGreen}"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Label Text="Not sure? Tap one and watch:"
+                       FontFamily="NunitoBold"
+                       FontSize="14"
+                       TextColor="#5E665B"
+                       HorizontalTextAlignment="Center"
+                       Margin="0,8,0,0" />
+                <FlexLayout Wrap="Wrap" JustifyContent="Center">
+                    <Border StrokeShape="RoundRectangle 18"
+                            Stroke="{StaticResource ActionTeal}"
+                            StrokeThickness="1"
+                            BackgroundColor="{StaticResource Surface}"
+                            Padding="14,9"
+                            Margin="4,4">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="On_Try_Dish_Tapped" CommandParameter="Pizza" />
+                        </Border.GestureRecognizers>
+                        <Label Text="🍕 Pizza" FontFamily="NunitoBold" FontSize="14" TextColor="{StaticResource InkText}" />
+                    </Border>
+                    <Border StrokeShape="RoundRectangle 18"
+                            Stroke="{StaticResource ActionTeal}"
+                            StrokeThickness="1"
+                            BackgroundColor="{StaticResource Surface}"
+                            Padding="14,9"
+                            Margin="4,4">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="On_Try_Dish_Tapped" CommandParameter="Tacos" />
+                        </Border.GestureRecognizers>
+                        <Label Text="🌮 Tacos" FontFamily="NunitoBold" FontSize="14" TextColor="{StaticResource InkText}" />
+                    </Border>
+                    <Border StrokeShape="RoundRectangle 18"
+                            Stroke="{StaticResource ActionTeal}"
+                            StrokeThickness="1"
+                            BackgroundColor="{StaticResource Surface}"
+                            Padding="14,9"
+                            Margin="4,4">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="On_Try_Dish_Tapped" CommandParameter="Chicken Biryani" />
+                        </Border.GestureRecognizers>
+                        <Label Text="🍛 Chicken Biryani" FontFamily="NunitoBold" FontSize="14" TextColor="{StaticResource InkText}" />
+                    </Border>
+                </FlexLayout>
+            </VerticalStackLayout>
+        </ScrollView>
 
         <!-- Ad Banner (via AdBanner ContentView XAML & Class) -->
         <ctrls:AdBanner Grid.Row="5"

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Cortana: a one-time tip. Once "Got it" is tapped it never comes back. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="The_Grocery_App.Controls.TipCard"
+             IsVisible="False">
+    <Border StrokeShape="RoundRectangle 14"
+            Stroke="{StaticResource CategoryGold}"
+            StrokeThickness="1"
+            BackgroundColor="#FFF7E2"
+            Padding="14,8,8,8">
+        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+            <Label x:Name="Tip_Label"
+                   FontFamily="NunitoBold"
+                   FontSize="14"
+                   TextColor="{StaticResource CategoryInk}"
+                   VerticalOptions="Center" />
+            <Label Grid.Column="1"
+                   Text="Got it"
+                   FontFamily="NunitoExtraBold"
+                   FontSize="14"
+                   TextColor="{StaticResource Primary}"
+                   Padding="12,12"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="On_Got_It_Tapped" />
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
+    </Border>
+</ContentView>

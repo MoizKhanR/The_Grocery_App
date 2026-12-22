@@ -38,7 +38,7 @@
         <Button Grid.Row="1"
                 Grid.Column="0"
                 Grid.ColumnSpan="2"
-                Text="Add Something..."
+                Text="+  Add Items"
                 Background="{StaticResource ActionGreen}"
                 Clicked="Add_Button_Clicked" />
 
@@ -88,6 +88,10 @@
                                        FontSize="16"
                                        LineBreakMode="WordWrap"
                                        VerticalOptions="Center">
+                                    <Label.Behaviors>
+                                        <!-- Long names shrink a little instead of chopping a word in half -->
+                                        <ctrls:FitWordsBehavior />
+                                    </Label.Behaviors>
                                     <Label.Triggers>
                                         <!-- Bought: fade the name a little (strikethrough already comes from Item_Decoration) -->
                                         <DataTrigger TargetType="Label" Binding="{Binding Is_Bought}" Value="True">
@@ -159,8 +163,22 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
+        <!-- Empty list? Say what to do next -->
+        <ctrls:HintPanel x:Name="Empty_Hint"
+                         Grid.Row="2"
+                         Grid.Column="0"
+                         Grid.ColumnSpan="2" />
+
+        <!-- One-time tip, only once there are items -->
+        <ctrls:TipCard x:Name="Tick_Tip"
+                       Grid.Row="3"
+                       Grid.Column="0"
+                       Grid.ColumnSpan="2"
+                       Key="Tip_Tick_And_Swipe"
+                       Text="Tick items as you shop. Swipe one left to delete it." />
+
         <!-- Ad Banner (via AdBanner ContentView XAML & Class) -->
-        <ctrls:AdBanner Grid.Row="3"
+        <ctrls:AdBanner Grid.Row="4"
                         Grid.Column="0"
                         Grid.ColumnSpan="2" />
     </Grid>

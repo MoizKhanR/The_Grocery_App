@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Cortana: the friendly "here's what to do next" message on an empty list. Also shows the "working on it" spinner. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="The_Grocery_App.Controls.HintPanel"
+             IsVisible="False"
+             InputTransparent="True">
+    <VerticalStackLayout Spacing="8"
+                         Padding="26,30,26,0"
+                         VerticalOptions="Start">
+        <Label x:Name="Icon_Label"
+               FontSize="50"
+               HorizontalTextAlignment="Center" />
+        <ActivityIndicator x:Name="Spinner"
+                           IsVisible="False"
+                           Color="{StaticResource ActionTeal}"
+                           HeightRequest="36"
+                           WidthRequest="36"
+                           HorizontalOptions="Center" />
+        <Label x:Name="Title_Label"
+               FontFamily="NunitoExtraBold"
+               FontSize="22"
+               TextColor="{StaticResource InkText}"
+               HorizontalTextAlignment="Center" />
+        <Label x:Name="Body_Label"
+               FontFamily="NunitoSemiBold"
+               FontSize="16"
+               LineHeight="1.25"
+               TextColor="#5E665B"
+               HorizontalTextAlignment="Center" />
+    </VerticalStackLayout>
+</ContentView>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Cortana: first-run walkthrough (also opened by the "?" button).
-    Five swipeable slides. Each illustration is built from the app's own styles,
+    Four swipeable slides. Each illustration is built from the app's own styles,
     so what users see here looks exactly like what they'll tap later.
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -110,47 +110,50 @@
                        InputTransparent="True" />
                 <VerticalStackLayout Grid.Row="1" Spacing="10">
                     <Label Style="{StaticResource Step}" Text="WELCOME" />
-                    <Label Style="{StaticResource OB_Title}" Text="Groceries, sorted." />
-                    <Label Style="{StaticResource Body}" Text="Shopping lists and recipes in one tidy place. Here's the 30-second tour." />
+                    <Label Style="{StaticResource OB_Title}" Text="Name a dish. Get everything." />
+                    <Label Style="{StaticResource Body}" Text="Mama writes the recipe and the shopping list for you. Here's how, in 3 quick steps." />
                 </VerticalStackLayout>
             </Grid>
 
-            <!-- 2. Make a list -->
+            <!-- 2. Cook something (AI) -->
             <Grid x:Name="Slide_1" RowDefinitions="*, Auto" RowSpacing="22" IsVisible="False">
                 <Border x:Name="Stage_1" Style="{StaticResource Stage}">
                     <VerticalStackLayout Spacing="9">
+                        <Border Style="{StaticResource MockButton}" BackgroundColor="{StaticResource ActionTeal}">
+                            <Label Style="{StaticResource MockButtonText}" Text="Get Recipe + Shopping List" />
+                        </Border>
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                             <Border Style="{StaticResource InputCard}" MinimumHeightRequest="42">
-                                <Label Style="{StaticResource MockText}" Text="Weekly Groceries" />
+                                <Label Style="{StaticResource MockText}" Text="Chicken biryani for 4" />
                             </Border>
                             <Border Grid.Column="1" Style="{StaticResource MockButton}" BackgroundColor="{StaticResource HeaderGreen}">
-                                <Label Style="{StaticResource MockButtonText}" Text="Add" />
+                                <Label Style="{StaticResource MockButtonText}" Text="Go" />
                             </Border>
                         </Grid>
-                        <Border Style="{StaticResource RowCard}" BackgroundColor="{StaticResource HeaderGreen}" Stroke="{StaticResource HeaderGreen}" Padding="14,9">
-                            <Label Text="Shopping Lists" FontFamily="NunitoExtraBold" FontSize="15" TextColor="White" />
-                        </Border>
-                        <Border Style="{StaticResource RowCard}" Padding="14,10">
-                            <Grid ColumnDefinitions="*, Auto">
-                                <Label Style="{StaticResource MockText}" Text="Weekly Groceries" />
-                                <Label Grid.Column="1" Text="&#x203A;" FontSize="20" TextColor="{StaticResource MutedText}" VerticalOptions="Center" />
+                        <Border Style="{StaticResource RowCard}" Padding="12,10" Margin="0,4,0,0">
+                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="{StaticResource ActionTeal}" WidthRequest="36" HeightRequest="36" VerticalOptions="Center">
+                                    <Label Text="&#x1F373;" FontSize="17" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="HOW TO COOK IT" FontFamily="NunitoExtraBold" FontSize="10" CharacterSpacing="1" TextColor="{StaticResource ActionTeal}" />
+                                    <Label Style="{StaticResource MockText}" Text="Chicken Biryani" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="&#x203A;" FontSize="22" TextColor="{StaticResource ActionTeal}" VerticalOptions="Center" />
                             </Grid>
                         </Border>
-                        <Border Style="{StaticResource RowCard}" BackgroundColor="{StaticResource HeaderGreen}" Stroke="{StaticResource HeaderGreen}" Padding="14,9">
-                            <Label Text="Recipes" FontFamily="NunitoExtraBold" FontSize="15" TextColor="White" />
+                        <Border Style="{StaticResource CategoryPill}">
+                            <Label Style="{StaticResource CategoryText}" Text="Produce" />
                         </Border>
                         <Border Style="{StaticResource RowCard}" Padding="14,10">
-                            <Grid ColumnDefinitions="*, Auto">
-                                <Label Style="{StaticResource MockText}" Text="Taco Tuesday" />
-                                <Label Grid.Column="1" Text="&#x203A;" FontSize="20" TextColor="{StaticResource MutedText}" VerticalOptions="Center" />
-                            </Grid>
+                            <Label Style="{StaticResource MockText}" Text="&#x2728;  Onion, Garlic, Ginger" />
                         </Border>
                     </VerticalStackLayout>
                 </Border>
                 <VerticalStackLayout Grid.Row="1" Spacing="10">
-                    <Label Style="{StaticResource Step}" Text="STEP 1 OF 4" />
-                    <Label Style="{StaticResource OB_Title}" Text="Start a list" />
-                    <Label Style="{StaticResource Body}" Text="Type a name on Home, tap Add, then pick Shopping List or Recipe." />
+                    <Label Style="{StaticResource Step}" Text="STEP 1 OF 3" />
+                    <Label Style="{StaticResource OB_Title}" Text="Tell us what you're cooking" />
+                    <Label Style="{StaticResource Body}" Text="Type any dish. You get the recipe, step by step, and a list of what to buy. 3 free a day, unlimited with PRO." />
                 </VerticalStackLayout>
             </Grid>
 
@@ -194,51 +197,15 @@
                     </VerticalStackLayout>
                 </Border>
                 <VerticalStackLayout Grid.Row="1" Spacing="10">
-                    <Label Style="{StaticResource Step}" Text="STEP 2 OF 4" />
-                    <Label Style="{StaticResource OB_Title}" Text="Add anything in seconds" />
-                    <Label Style="{StaticResource Body}" Text="In a list, tap Add Something... and search 2,500+ items. Can't find it? Type it and hit Return." />
+                    <Label Style="{StaticResource Step}" Text="STEP 2 OF 3" />
+                    <Label Style="{StaticResource OB_Title}" Text="Or make your own list" />
+                    <Label Style="{StaticResource Body}" Text="Tap Add Items and search 2,500+ groceries. Can't find it? Type it and hit Return." />
                 </VerticalStackLayout>
             </Grid>
 
-            <!-- 4. Smart Lists (AI) -->
+            <!-- 4. Shop + tick + swipe -->
             <Grid x:Name="Slide_3" RowDefinitions="*, Auto" RowSpacing="22" IsVisible="False">
                 <Border x:Name="Stage_3" Style="{StaticResource Stage}">
-                    <VerticalStackLayout Spacing="9">
-                        <Border Style="{StaticResource MockButton}" BackgroundColor="{StaticResource ActionTeal}">
-                            <Label Style="{StaticResource MockButtonText}" Text="Generate Smart List" />
-                        </Border>
-                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                            <Border Style="{StaticResource InputCard}" MinimumHeightRequest="42">
-                                <Label Style="{StaticResource MockText}" Text="Chicken biryani for 4" />
-                            </Border>
-                            <Border Grid.Column="1" Style="{StaticResource MockButton}" BackgroundColor="{StaticResource HeaderGreen}">
-                                <Label Style="{StaticResource MockButtonText}" Text="Go" />
-                            </Border>
-                        </Grid>
-                        <Border Style="{StaticResource CategoryPill}" Margin="0,4,0,0">
-                            <Label Style="{StaticResource CategoryText}" Text="Produce" />
-                        </Border>
-                        <Border Style="{StaticResource RowCard}" Padding="14,10">
-                            <Label Style="{StaticResource MockText}" Text="&#x2728;  Onion, Garlic, Ginger" />
-                        </Border>
-                        <Border Style="{StaticResource CategoryPill}">
-                            <Label Style="{StaticResource CategoryText}" Text="Meat and Seafood" />
-                        </Border>
-                        <Border Style="{StaticResource RowCard}" Padding="14,10">
-                            <Label Style="{StaticResource MockText}" Text="&#x2728;  Chicken Thigh" />
-                        </Border>
-                    </VerticalStackLayout>
-                </Border>
-                <VerticalStackLayout Grid.Row="1" Spacing="10">
-                    <Label Style="{StaticResource Step}" Text="STEP 3 OF 4  &#xB7;  AI SMART LISTS" />
-                    <Label Style="{StaticResource OB_Title}" Text="Name a dish, get the list" />
-                    <Label Style="{StaticResource Body}" Text="Open a recipe, tap Generate Smart List, describe the dish and tap Go. 3 free a day, unlimited with PRO." />
-                </VerticalStackLayout>
-            </Grid>
-
-            <!-- 5. Shop + tick + swipe -->
-            <Grid x:Name="Slide_4" RowDefinitions="*, Auto" RowSpacing="22" IsVisible="False">
-                <Border x:Name="Stage_4" Style="{StaticResource Stage}">
                     <VerticalStackLayout Spacing="9">
                         <Border Style="{StaticResource CategoryPill}">
                             <Label Style="{StaticResource CategoryText}" Text="Dairy and Eggs" />
@@ -283,7 +250,7 @@
                     </VerticalStackLayout>
                 </Border>
                 <VerticalStackLayout Grid.Row="1" Spacing="10">
-                    <Label Style="{StaticResource Step}" Text="STEP 4 OF 4" />
+                    <Label Style="{StaticResource Step}" Text="STEP 3 OF 3" />
                     <Label Style="{StaticResource OB_Title}" Text="Shop and tick it off" />
                     <Label Style="{StaticResource Body}" Text="Set quantity, size and quality, tick items as they hit the cart, and swipe left to delete." />
                 </VerticalStackLayout>

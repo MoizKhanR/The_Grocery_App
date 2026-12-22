@@ -166,7 +166,7 @@ public partial class AddItemPage : ContentPage, INotifyPropertyChanged
             {
                 string? Name = Matched_Item.UI_Name;
                 string? Category = Matched_Item.Category_Name;
-                await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?ItemName={Name}&ItemCategory={Category}");
+                await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?ItemName={Uri.EscapeDataString(Name ?? "")}&ItemCategory={Uri.EscapeDataString(Category ?? "")}");
 
                 return;
             }
@@ -175,7 +175,7 @@ public partial class AddItemPage : ContentPage, INotifyPropertyChanged
             {
                 string? Name = Matched_Item.UI_Name;
                 string? Category = Matched_Item.Category_Name;
-                await Shell.Current.GoToAsync($"{nameof(RecipePage)}?ItemName={Name}&ItemCategory={Category}");
+                await Shell.Current.GoToAsync($"{nameof(RecipePage)}?ItemName={Uri.EscapeDataString(Name ?? "")}&ItemCategory={Uri.EscapeDataString(Category ?? "")}");
 
                 return;
             }
@@ -186,12 +186,12 @@ public partial class AddItemPage : ContentPage, INotifyPropertyChanged
 
         if(Global.Came_From == nameof(ShoppingListPage))
         {
-            await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?ItemName={Custom_Item}&ItemCategory=Uncategorized");
+            await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?ItemName={Uri.EscapeDataString(Custom_Item)}&ItemCategory=Uncategorized");
         }
 
         if(Global.Came_From == nameof(RecipePage))
         {
-            await Shell.Current.GoToAsync($"{nameof(RecipePage)}?ItemName={Custom_Item}&ItemCategory=Uncategorized");
+            await Shell.Current.GoToAsync($"{nameof(RecipePage)}?ItemName={Uri.EscapeDataString(Custom_Item)}&ItemCategory=Uncategorized");
         }
 
     }
@@ -200,4 +200,4 @@ public partial class AddItemPage : ContentPage, INotifyPropertyChanged
     {
         await HelpInfo.Show(this);
     }
-}
+}

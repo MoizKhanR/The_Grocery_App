@@ -22,8 +22,8 @@ public partial class OnboardingPage : ContentPage
         InitializeComponent();
         _First_Run = First_Run;
 
-        _Slides = new View[] { Slide_0, Slide_1, Slide_2, Slide_3, Slide_4 };
-        _Stages = new View[] { Stage_0, Stage_1, Stage_2, Stage_3, Stage_4 };
+        _Slides = new View[] { Slide_0, Slide_1, Slide_2, Slide_3 };
+        _Stages = new View[] { Stage_0, Stage_1, Stage_2, Stage_3 };
 
         for (int i = 0; i < _Slides.Length; i++)
         {

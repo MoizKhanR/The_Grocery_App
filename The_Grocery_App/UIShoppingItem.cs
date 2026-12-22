@@ -126,7 +126,7 @@ namespace The_Grocery_App
                 if (UI_Name != "Shopping Lists")
                 {
                     Global.Selected_Shopping_List = UI_Name;
-                    await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?Selected_Item={UI_Name}");
+                    await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?Selected_Item={Uri.EscapeDataString(UI_Name ?? "")}");
                 }
 
                 string File_Path = Path.Combine(FileSystem.AppDataDirectory, $"{Global.Selected_Shopping_List}_GroceryList.xml");
@@ -138,7 +138,10 @@ namespace The_Grocery_App
                 }
 
                 if (Shopping_List_Page is not null)
+                {
                     Global.Grouped_Items_Master_List = Shopping_List_Page.Grouped_Items_Observable.ToList();
+                    Shopping_List_Page.List_Is_Ready(); //Show the "what to do next" hint if it's empty
+                }
             }
             catch { }
             finally
@@ -167,7 +170,7 @@ namespace The_Grocery_App
                     Global.Selected_Recipe_List = UI_Name;
 
                     //Navigate to the shopping list page with the selected item as a query parameter
-                    await Shell.Current.GoToAsync($"{nameof(RecipePage)}?Selected_Item={UI_Name}");
+                    await Shell.Current.GoToAsync($"{nameof(RecipePage)}?Selected_Item={Uri.EscapeDataString(UI_Name ?? "")}");
                 }
 
                 //Load the respective XML
@@ -183,6 +186,10 @@ namespace The_Grocery_App
 
                 //Update the Master List in the Global class via the Observable Collection
                 Global.Grouped_Items_Master_List = Recipe_Page!.Grouped_Items_Observable.ToList();
+
+                //The list is in: show the "what to do next" hint if it's empty, or start cooking if Home asked for it
+                Recipe_Page.List_Is_Ready();
+                if (Global.Cook_Now) Recipe_Page.Cook_Dish(UI_Name);
             }
             catch (Exception E)
             {
@@ -190,6 +197,7 @@ namespace The_Grocery_App
             }
             finally
             {
+                Global.Cook_Now = false;
                 Global.Is_Navigating = false; //Release the guard
             }
         });
@@ -202,7 +210,7 @@ namespace The_Grocery_App
                 if (Global.Came_From == nameof(ShoppingListPage))
                 {
                     //Navigate to the shopping list page with the selected item and category as query parameters
-                    await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?ItemName={UI_Name}&ItemCategory={Category_Name}");
+                    await Shell.Current.GoToAsync($"{nameof(ShoppingListPage)}?ItemName={Uri.EscapeDataString(UI_Name ?? "")}&ItemCategory={Uri.EscapeDataString(Category_Name ?? "")}");
 
                     //Load the respective XML
                     string File_Path = Path.Combine(FileSystem.AppDataDirectory, $"{Global.Selected_Shopping_List}_GroceryList.xml");
@@ -216,7 +224,7 @@ namespace The_Grocery_App
                 if (Global.Came_From == nameof(RecipePage))
                 {
                     //Navigate to the shopping list page with the selected item and category as query parameters
-                    await Shell.Current.GoToAsync($"{nameof(RecipePage)}?ItemName={UI_Name}&ItemCategory={Category_Name}");
+                    await Shell.Current.GoToAsync($"{nameof(RecipePage)}?ItemName={Uri.EscapeDataString(UI_Name ?? "")}&ItemCategory={Uri.EscapeDataString(Category_Name ?? "")}");
 
                     //Load the respective XML
                     string File_Path = Path.Combine(FileSystem.AppDataDirectory, $"{Global.Selected_Recipe_List}_RecipeList.xml");
@@ -265,6 +273,9 @@ namespace The_Grocery_App
                 File.Delete(File_Path);
                 //await Application.Current!.Windows[0].Page!.DisplayAlertAsync("Success", "Recipe deleted.", "OK");
             }
+
+            //...and its cooking steps
+            RecipeSteps.Delete(this.UI_Name);
 
             //Save the new XML
             Main_Page?.Save_RecipeList_Names_XML(Main_Page.UI_Recipe_List_Names);

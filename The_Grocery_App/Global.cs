@@ -112,24 +112,49 @@ namespace The_Grocery_App
         //Change the model or the daily limits in Proxy/wrangler.toml and run "npx wrangler deploy" - no app update needed.
         public const string Proxy_Url = "https://mamasgrocery-api.moizapps.workers.dev/recipe";
 
-        //Anonymous id for this install (the proxy uses it for the per-phone daily limit - no personal data)
-        public static string Device_Id
+        //Anonymous id for this phone. The proxy counts the free recipes with it, so it has to survive a reinstall:
+        //Android = the phone's own app id (scrambled, so the real one never leaves the phone). iPhone = a random id kept in the Keychain.
+        private static string? _device_Id;
+        public static async Task<string> Get_Device_Id()
         {
-            get
+            if (_device_Id is not null) return _device_Id;
+
+            //Fallback (and what 1.0.5 used): a random id that lasts as long as the install
+            string Id = Preferences.Default.Get("Device_Id", "");
+            if (Id == "")
             {
-                string Id = Preferences.Default.Get(nameof(Device_Id), "");
-
-                if (Id == "")
-                {
-                    Id = Guid.NewGuid().ToString("N");
-                    Preferences.Default.Set(nameof(Device_Id), Id);
-                }
-
-                return Id;
+                Id = Guid.NewGuid().ToString("N");
+                Preferences.Default.Set("Device_Id", Id);
             }
+
+            try
+            {
+#if ANDROID
+                string? Android_Id = Android.Provider.Settings.Secure.GetString(
+                    Android.App.Application.Context.ContentResolver, Android.Provider.Settings.Secure.AndroidId);
+
+                if (!string.IsNullOrEmpty(Android_Id))
+                {
+                    byte[] Scrambled = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes("mamasgrocery|" + Android_Id));
+                    Id = Convert.ToHexString(Scrambled)[..32].ToLowerInvariant();
+                }
+#elif IOS
+                string? Saved_Id = await SecureStorage.Default.GetAsync("Device_Id");
+
+                if (string.IsNullOrEmpty(Saved_Id)) await SecureStorage.Default.SetAsync("Device_Id", Id);
+                else Id = Saved_Id;
+#endif
+            }
+            catch { }   //No Keychain (some simulators)? The fallback id still works
+
+            await Task.CompletedTask;
+            _device_Id = Id;
+            return Id;
         }
 
         //Guard Rails 
+        public static bool Cook_Now = false; //Set by the Home page: the Recipe page should start writing the recipe as soon as it opens
+
         public static bool Is_Navigating = false; //Prevent multiple navigations at the same time, which can cause issues with the navigation stack and UI behavior.
 
         public static bool Master_Loaded = false; //Do not reload master list upon navigating to the main page

@@ -7,6 +7,7 @@ compatibility_date = "2026-10-01"
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"            # Cheapest + fastest - plenty for matching ingredients to the catalog
 GEMINI_FALLBACK_MODEL = "gemini-3.1-flash-lite"   # Only used if the main one is down or busy (same model Ladle uses)
+FREE_DAILY_LIMIT = "3"        # Free recipes per phone, per day. Must match Free_Recipes_Per_Day in Global.cs
 DEVICE_DAILY_LIMIT = "30"     # Per phone, per day (free users stop at 3 in the app - this only stops scripts)
 GLOBAL_DAILY_LIMIT = "800"    # Whole app, per day - stays under the free Gemini quota so you never get billed
 
@@ -15,6 +16,15 @@ GLOBAL_DAILY_LIMIT = "800"    # Whole app, per day - stays under the free Gemini
 name = "COUNTER"
 class_name = "Usage_Counter"
 
+# Recipe cache (1.0.6): the same dish asked again is answered from here - no Gemini call, no cost
+[[durable_objects.bindings]]
+name = "RECIPES"
+class_name = "Recipe_Cache"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Usage_Counter"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Recipe_Cache"]

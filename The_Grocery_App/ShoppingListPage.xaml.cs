@@ -34,14 +34,42 @@ public partial class ShoppingListPage : ContentPage, INotifyPropertyChanged
         get => _grouped_Items_observable;
         set
         {
+            _grouped_Items_observable.CollectionChanged -= On_Items_Changed;
             _grouped_Items_observable = value;
+            _grouped_Items_observable.CollectionChanged += On_Items_Changed;
             OnPropertyChanged(nameof(Grouped_Items_Observable)); // notify the UI
+            List_Is_Ready();
         }
+    }
+
+    //----- Hints: an empty list tells you what to do, a full one shows a one-time tip -----
+
+    bool Ready = false; //Stays quiet until the saved items are in, so the hint never flashes over a full list
+
+    void On_Items_Changed(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => Update_Hints();
+
+    public void List_Is_Ready()
+    {
+        Ready = true;
+        Update_Hints();
+    }
+
+    void Update_Hints()
+    {
+        if (!Ready) return;
+
+        bool Is_Empty = Grouped_Items_Observable.Count == 0;
+
+        if (Is_Empty) Empty_Hint.Show("🛒", "Your list is empty", "Tap the green button and search for anything, like milk or eggs. It sorts itself by aisle.");
+        else Empty_Hint.Hide();
+
+        Tick_Tip.Show_When(!Is_Empty);
     }
     public ShoppingListPage()
 	{
         InitializeComponent();
         BindingContext = this;
+        Grouped_Items_Observable.CollectionChanged += On_Items_Changed;
         Global.OnShoppingListChanged += OnListChanged;
 
     }
@@ -232,4 +260,4 @@ public partial class ShoppingListPage : ContentPage, INotifyPropertyChanged
     {
         await HelpInfo.Show(this);
     }
-}
+}

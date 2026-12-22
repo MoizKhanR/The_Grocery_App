@@ -17,7 +17,7 @@
         <ToolbarItem IconImageSource="help.png" Clicked="OnHelpClicked" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto, Auto, Auto, Auto, *, Auto"
+    <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, *, Auto, Auto"
           ColumnDefinitions="*, *, *, Auto"
           RowSpacing="10"
           ColumnSpacing="10"
@@ -45,7 +45,7 @@
         <Button Grid.Row="2"
                 Grid.Column="0"
                 Grid.ColumnSpan="4"
-                Text="Generate Smart List"
+                Text="Get Recipe + Shopping List"
                 Background="{StaticResource ActionTeal}"
                 x:Name="Generate_Recipe_Button"
                 Clicked="OnGenerateSmartListButtonClicked"/>
@@ -60,7 +60,7 @@
             </Border.Behaviors>
             <Entry x:Name="AI_Prompt_Entry"
                    VerticalOptions="Center"
-                   Placeholder="Describe the recipe you want to create..." />
+                   Placeholder="e.g. Chicken biryani for 4" />
         </Border>
 
         <Button x:Name="Generate_Recipe_GO_Button"
@@ -76,8 +76,63 @@
             </Button.Behaviors>
         </Button>
 
+        <!-- "How to cook it" card: shows once a Smart List comes back with the full recipe (1.0.6) -->
+        <Border x:Name="Steps_Card"
+                Grid.Row="4"
+                Grid.Column="0"
+                Grid.ColumnSpan="4"
+                IsVisible="False"
+                StrokeShape="RoundRectangle 16"
+                Stroke="{StaticResource Hairline}"
+                StrokeThickness="1"
+                BackgroundColor="{StaticResource Surface}"
+                Padding="12,12,14,12"
+                SemanticProperties.Description="Open the full recipe">
+            <Border.Shadow>
+                <Shadow Brush="#1F9CB5" Opacity="0.10" Radius="16" Offset="0,6" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="On_Steps_Card_Tapped" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                <Border StrokeShape="RoundRectangle 12"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource ActionTeal}"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        VerticalOptions="Center">
+                    <Label Text="🍳"
+                           FontSize="22"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label Text="HOW TO COOK IT"
+                           FontFamily="NunitoExtraBold"
+                           FontSize="11"
+                           CharacterSpacing="1.2"
+                           TextColor="{StaticResource ActionTeal}" />
+                    <Label x:Name="Steps_Title"
+                           FontFamily="NunitoExtraBold"
+                           FontSize="17"
+                           TextColor="{StaticResource InkText}"
+                           LineBreakMode="TailTruncation" />
+                    <Label x:Name="Steps_Meta"
+                           FontFamily="NunitoSemiBold"
+                           FontSize="13"
+                           TextColor="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+                <Label Grid.Column="2"
+                       Text="›"
+                       FontFamily="NunitoBold"
+                       FontSize="30"
+                       TextColor="{StaticResource ActionTeal}"
+                       VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
         <CollectionView x:Name="Grocery_List_Collection_View"
-                        Grid.Row="4"
+                        Grid.Row="5"
                         Grid.Column="0"
                         Grid.ColumnSpan="4"
                         ItemsSource="{Binding Grouped_Items_Observable}"
@@ -122,6 +177,10 @@
                                        FontSize="16"
                                        LineBreakMode="WordWrap"
                                        VerticalOptions="Center">
+                                    <Label.Behaviors>
+                                        <!-- Long names shrink a little instead of chopping a word in half -->
+                                        <ctrls:FitWordsBehavior />
+                                    </Label.Behaviors>
                                     <Label.Triggers>
                                         <!-- Bought: fade the name a little (strikethrough already comes from Item_Decoration) -->
                                         <DataTrigger TargetType="Label" Binding="{Binding Is_Bought}" Value="True">
@@ -193,8 +252,22 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
+        <!-- Empty list? Say what to do next -->
+        <ctrls:HintPanel x:Name="Empty_Hint"
+                         Grid.Row="5"
+                         Grid.Column="0"
+                         Grid.ColumnSpan="4" />
+
+        <!-- One-time tip, only once there are items -->
+        <ctrls:TipCard x:Name="Tick_Tip"
+                       Grid.Row="6"
+                       Grid.Column="0"
+                       Grid.ColumnSpan="4"
+                       Key="Tip_Tick_And_Swipe"
+                       Text="Tick items as you shop. Swipe one left to delete it." />
+
         <!-- Ad Banner (via AdBanner ContentView XAML & Class) -->
-        <ctrls:AdBanner Grid.Row="5"
+        <ctrls:AdBanner Grid.Row="7"
                         Grid.Column="0"
                         Grid.ColumnSpan="4" />
     </Grid>
